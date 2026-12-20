@@ -248,10 +248,12 @@ const NumberOfPossibleTransition = 4
 
 // transactionSeparator is useful to highlight a change of context
 // example, changing file
-//   mysqld.log.2
-//    (file path)
-//           V
-//   mysqld.log.1
+//
+//	mysqld.log.2
+//	 (file path)
+//	        V
+//	mysqld.log.1
+//
 // or a change of ip, node name, ...
 // This feels complicated: it is
 // It was made difficult because of how "tabwriter" works
