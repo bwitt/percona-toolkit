@@ -72,7 +72,7 @@ func TestRegularIterator(t *testing.T) {
 	assert.NoError(t, err)
 
 	// re-enable the profiler
-	res = client.Database("test").RunCommand(ctx, primitive.D{{"profile", 2}, {"slowms", 0}})
+	res = client.Database("test").RunCommand(ctx, primitive.D{{Key: "profile", Value: 2}, {Key: "slowms", Value: 0}})
 	if res.Err() != nil {
 		t.Fatalf("Cannot enable profiler: %s", res.Err())
 	}

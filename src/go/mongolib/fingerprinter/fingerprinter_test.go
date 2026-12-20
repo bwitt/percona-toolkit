@@ -56,13 +56,13 @@ func TestSingleFingerprint(t *testing.T) {
 	doc.Ns = "db.feedback"
 	doc.Op = "query"
 	doc.Query = bson.D{
-		{"find", "feedback"},
-		{"filter", bson.M{
+		{Key: "find", Value: "feedback"},
+		{Key: "filter", Value: bson.M{
 			"tool":  "Atlas",
 			"potId": "2c9180865ae33e85015af1cc29243dc5",
 		}},
-		{"limit", 1},
-		{"singleBatch", true},
+		{Key: "limit", Value: 1},
+		{Key: "singleBatch", Value: true},
 	}
 	want := "FIND feedback potId,tool"
 

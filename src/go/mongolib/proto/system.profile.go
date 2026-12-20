@@ -170,7 +170,7 @@ func (self ExampleQuery) ExplainCmd() bson.D {
 		// },
 		if _, ok := cmd.Map()["$explain"]; ok {
 			cmd = bson.D{
-				{"explain", ""},
+				{Key: "explain", Value: ""},
 			}
 			break
 		}
@@ -190,8 +190,8 @@ func (self ExampleQuery) ExplainCmd() bson.D {
 			}
 
 			cmd = bson.D{
-				{"find", coll},
-				{"filter", filter},
+				{Key: "find", Value: coll},
+				{Key: "filter", Value: filter},
 			}
 		} else {
 			for i := range cmd {
@@ -258,7 +258,7 @@ func (self ExampleQuery) ExplainCmd() bson.D {
 			}
 
 			cmd = bson.D{
-				{"insert", coll},
+				{Key: "insert", Value: coll},
 			}
 		}
 	case "getmore":

@@ -298,7 +298,7 @@ func format(val float64, size float64) string {
 }
 
 func uptime(ctx context.Context, client *mongo.Client) int64 {
-	res := client.Database("admin").RunCommand(ctx, primitive.D{{"serverStatus", 1}, {"recordStats", 1}})
+	res := client.Database("admin").RunCommand(ctx, primitive.D{{Key: "serverStatus", Value: 1}, {Key: "recordStats", Value: 1}})
 	if res.Err() != nil {
 		return 0
 	}
