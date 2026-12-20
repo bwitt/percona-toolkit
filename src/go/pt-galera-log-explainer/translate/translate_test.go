@@ -14,6 +14,9 @@
 package translate
 
 import (
+	"encoding/json"
+	"fmt"
+	"sync"
 	"testing"
 	"time"
 )
@@ -63,6 +66,42 @@ func TestAddIPToNodeName(t *testing.T) {
 	if length := len(db.IPToNodeNames[ip]); length != 2 {
 		t.Errorf("incorrect iptonodenames length: %d, expected 2", length)
 		t.Fail()
+	}
+}
+
+func TestDBToJson(t *testing.T) {
+	ResetDB()
+	ts1, _ := time.Parse(time.RFC3339, "2001-01-01T01:01:01Z")
+
+	// writers run concurrently with the dump so "go test -race" can catch unlocked reads
+	var wg sync.WaitGroup
+	for i := 0; i < 10; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			AddHashToIP(fmt.Sprintf("hash%d", i), fmt.Sprintf("127.0.0.%d", i), ts1)
+		}(i)
+		if _, err := DBToJson(); err != nil {
+			t.Fatalf("DBToJson failed: %v", err)
+		}
+	}
+	wg.Wait()
+
+	out, err := DBToJson()
+	if err != nil {
+		t.Fatalf("DBToJson failed: %v", err)
+	}
+	decoded := struct {
+		HashToIP map[string]translationUnit
+	}{}
+	if err := json.Unmarshal([]byte(out), &decoded); err != nil {
+		t.Fatalf("could not decode DBToJson output: %v", err)
+	}
+	if length := len(decoded.HashToIP); length != 10 {
+		t.Errorf("incorrect hashtoip length: %d, expected 10", length)
+	}
+	if ip := decoded.HashToIP["hash3"].Value; ip != "127.0.0.3" {
+		t.Errorf("incorrect ip for hash3: %s, expected 127.0.0.3", ip)
 	}
 }
 

@@ -50,12 +50,13 @@ func init() {
 }
 
 func initTranslationsDB() {
-	db = translationsDB{
-		HashToIP:        map[string]*translationUnit{},
-		HashToNodeNames: map[string][]translationUnit{},
-		IPToMethods:     map[string][]translationUnit{},
-		IPToNodeNames:   map[string][]translationUnit{},
-	}
+	db.rwlock.Lock()
+	defer db.rwlock.Unlock()
+
+	db.HashToIP = map[string]*translationUnit{}
+	db.HashToNodeNames = map[string][]translationUnit{}
+	db.IPToMethods = map[string][]translationUnit{}
+	db.IPToNodeNames = map[string][]translationUnit{}
 }
 
 // only useful for tests
@@ -63,13 +64,31 @@ func ResetDB() {
 	initTranslationsDB()
 }
 
+// MarshalJSON holds the read lock while encoding, and avoids copying the lock
+func (tdb *translationsDB) MarshalJSON() ([]byte, error) {
+	tdb.rwlock.RLock()
+	defer tdb.rwlock.RUnlock()
+
+	return json.Marshal(struct {
+		HashToIP        map[string]*translationUnit
+		HashToNodeNames map[string][]translationUnit
+		IPToNodeNames   map[string][]translationUnit
+		IPToMethods     map[string][]translationUnit
+	}{
+		HashToIP:        tdb.HashToIP,
+		HashToNodeNames: tdb.HashToNodeNames,
+		IPToNodeNames:   tdb.IPToNodeNames,
+		IPToMethods:     tdb.IPToMethods,
+	})
+}
+
 func DBToJson() (string, error) {
-	out, err := json.MarshalIndent(db, "", "\t")
+	out, err := json.MarshalIndent(&db, "", "\t")
 	return string(out), err
 }
 
-func GetDB() translationsDB {
-	return db
+func GetDB() *translationsDB {
+	return &db
 }
 
 func (tu *translationUnit) UpdateTimestamp(ts time.Time) {
